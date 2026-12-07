@@ -20,7 +20,7 @@ This folder was renamed from "Code Craft" to "Anton" to match the package name.
 cargo build --release          # all 4 binaries -> target/release/
 cargo test --release           # unit tests
 ./target/release/anton          # CLI + GUI (GUI when run with no args)
-./target/release/anton_api      # REST API on :8080
+./target/release/anton_api      # per-user broker on a private Unix socket
 ./target/release/anton_desktop  # GUI only
 ```
 
@@ -37,7 +37,7 @@ docker build -t anton-rust -f containers/Containerfile.rust .
 docker build -t anton-web -f containers/Containerfile.web .
 ```
 
-Web frontend: `cd web && npm install && npm run dev` (`:5173`, talks to `anton_api` on `:8080`).
+Web frontend: `cd web && npm install && npm run dev` (`:5173`). It is a legacy dashboard and does not connect to the research broker.
 
 Full details, prerequisites, and the CLI command reference: see README.md's
 "Build & Run on macOS" section and "CLI Commands".
@@ -93,11 +93,17 @@ endpoints, and a moderate dev-only npm vulnerability that's not worth a breaking
 
 ## Current cleanup behavior
 
-The watcher now has an owned `start_watcher` handle and bounded worker queue; API
-settings share the actual watcher configuration. `demo.rs` owns the shared cancellable
-demo flow and child lifetime. `scanner.rs` streams directory scans with bounded progress.
-The desktop self-test uses the real sandbox diagnostic. API scans remain explicitly
-simulated, saved folders are preferences only, and DNS has no connected event source.
+The current Rust scanner is implemented in `engine/`, with a per-user broker in
+`src/api_server/`, a read-only inspection worker in `src/worker.rs`, and signed
+definition lifecycle code in `src/definitions.rs`. It streams bounded input and returns
+evidence plus explicit completeness. The bundled definitions are diagnostic-only.
+Research scans inspect file bytes. The broker uses a private Unix socket and a read-only
+descriptor for worker inspection. Monitoring is opt-in on macOS. Consult README.md and
+BACKEND-QUALIFICATION.md for current commands, limits, and measured results.
+
+The older `demo.rs`, behavioral detectors, canaries, backups, and recovery path operate
+as the separate ransomware demonstration. Its simulator is confined to `TestRun`. The
+legacy web dashboard is not connected to the research broker.
 The default-enabled `desktop` feature gates Slint and UI compilation; containers use
 `--no-default-features`. The app bundle ships one GUI binary (`anton`) plus its simulator.
 The graphify updater was unavailable during this cleanup; the generated graph is stale.

@@ -34,3 +34,19 @@ venv/
 /TestRun_backup/
 /demo_log.txt.1
 /.anton-backup-*/
+
+/fuzz/target/
+/fuzz/artifacts/
+/fuzz/corpus/
+
+# Local credentials and signing material
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.mobileprovision
+
+# Local qualification output
+/artifacts/

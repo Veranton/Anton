@@ -209,7 +209,7 @@ where
                             behavior_score: 0.0,
                             entropy_score: 0.0,
                         },
-                        timestamp: chrono::Local::now().to_rfc3339(),
+                        timestamp: jiff::Timestamp::now().to_string(),
                         file_path: Some(file_event.src.display().to_string()),
                     }
                 } else {

@@ -29,7 +29,7 @@ fn enqueue(queue: &ActivityQueue, message: String, threat: bool) {
         queue.pop_front();
     }
     queue.push_back((
-        chrono::Local::now().format("%H:%M:%S").to_string(),
+        jiff::Zoned::now().strftime("%H:%M:%S").to_string(),
         message,
         threat,
     ));

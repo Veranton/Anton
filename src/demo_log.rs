@@ -1,5 +1,5 @@
 //! Human-readable demo transcript, intentionally separate from diagnostic tracing.
-use chrono::Local;
+use jiff::Zoned;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -23,7 +23,7 @@ impl DemoLogger {
             path,
             &format!(
                 "ANTON — RANSOMWARE DEFENSE DEMO LOG\nTimestamp: {}\n",
-                Local::now().format("%Y-%m-%d %H:%M:%S")
+                Zoned::now().strftime("%Y-%m-%d %H:%M:%S")
             ),
         )?;
         *guard = Some(Self { path: path.into() });
@@ -63,13 +63,13 @@ fn write(message: String) {
 pub fn log_ransomware_action(action: &str, path: &str) {
     write(format!(
         "[RANSOMWARE] {} | {action} | {path}\n",
-        Local::now().format("%H:%M:%S%.3f")
+        Zoned::now().strftime("%H:%M:%S%.3f")
     ));
 }
 pub fn log_detection(kind: &str, level: &str, confidence: f32, path: Option<&str>) {
     write(format!(
         "[ANTON DETECTED] {} | Kind: {kind} | Level: {level} | Confidence: {:.0}% | File: {}\n",
-        Local::now().format("%H:%M:%S%.3f"),
+        Zoned::now().strftime("%H:%M:%S%.3f"),
         confidence * 100.0,
         path.unwrap_or("(system)")
     ));
@@ -77,7 +77,7 @@ pub fn log_detection(kind: &str, level: &str, confidence: f32, path: Option<&str
 pub fn log_remediation(action: &str, details: &str) {
     write(format!(
         "[ANTON REMEDIATION] {} | {action} | {details}\n",
-        Local::now().format("%H:%M:%S%.3f")
+        Zoned::now().strftime("%H:%M:%S%.3f")
     ));
 }
 pub fn log_phase(phase: &str) {

@@ -1,0 +1,56 @@
+name: Backend qualification
+on:
+  pull_request:
+  push:
+  schedule:
+    - cron: '17 2 * * *'
+permissions:
+  contents: read
+jobs:
+  backend:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked --workspace --no-default-features --features sandboxed-archives
+      - if: runner.os == 'macOS'
+        run: |
+          cargo build --locked --no-default-features --features sandboxed-archives --bin anton_worker
+          ./scripts/test-worker-entitlements.sh
+          python3 scripts/test-signed-pack.py
+  watcher-gate:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - id: native
+        run: ./scripts/watcher-gate.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-watcher-qualification
+          path: ${{ steps.native.outputs.evidence }}
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo install --locked cargo-audit cargo-deny
+      - run: cargo audit
+      - run: cargo audit --file fuzz/Cargo.lock
+      - run: cargo deny check
+  fuzz:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [scan, pack, worker_response, archive, macho]
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install nightly --profile minimal
+      - run: cargo install cargo-fuzz --locked
+      - if: matrix.target == 'archive'
+        run: mkdir -p fuzz/corpus/archive && cp engine/tests/fixtures/timestamp-mismatch.zip fuzz/corpus/archive/
+      - run: cargo +nightly fuzz run ${{ matrix.target }} -- -max_total_time=${{ github.event_name == 'schedule' && 1800 || 60 }} -rss_limit_mb=1024

@@ -7,7 +7,7 @@ use chacha20poly1305::{
 use hmac::Hmac;
 use pbkdf2::pbkdf2_hmac;
 use rand::RngCore;
-use rsa::{RsaPrivateKey, RsaPublicKey};
+use rsa::{PrivateKey, PublicKey};
 use sha2::Sha256;
 use std::fs;
 use std::io::{Seek, SeekFrom, Write};
@@ -132,10 +132,10 @@ impl CryptoEngine {
         }
     }
 
-    pub fn generate_rsa_keypair() -> Result<(RsaPrivateKey, RsaPublicKey)> {
-        let mut rng = rand::thread_rng();
-        let private_key = RsaPrivateKey::new(&mut rng, 2048)?;
-        let public_key = RsaPublicKey::from(&private_key);
+    pub fn generate_rsa_keypair() -> Result<(PrivateKey, PublicKey)> {
+        let mut rng = rand10::rng();
+        let private_key = PrivateKey::new(&mut rng, 2048)?;
+        let public_key = PublicKey::from(&private_key);
         Ok((private_key, public_key))
     }
 

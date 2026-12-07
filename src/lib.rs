@@ -71,3 +71,8 @@ pub fn inspect_file_suspicious(path: &Path) -> std::io::Result<bool> {
     let count = file.read(&mut buffer)?;
     Ok(count > 0 && crypto::CryptoEngine::calculate_entropy(&buffer[..count]) > 7.5)
 }
+
+#[cfg(unix)]
+pub mod local_service;
+
+pub mod definitions;

@@ -26,11 +26,7 @@ pub fn scan_tree(
         return progress;
     }
     let mut last_update = Instant::now();
-    for entry in walkdir::WalkDir::new(root)
-        .follow_links(false)
-        .max_depth(6)
-        .max_open(16)
-    {
+    for entry in walkdir::WalkDir::new(root).follow_links(false).max_open(16) {
         if stop.load(Ordering::Acquire) {
             progress.error = Some("Scan cancelled".into());
             break;
@@ -42,7 +38,12 @@ pub fn scan_tree(
                         progress.files += 1;
                         progress.threats += suspicious as u64;
                     }
-                    Err(_) => progress.skipped += 1,
+                    Err(error) => {
+                        progress.skipped += 1;
+                        progress
+                            .error
+                            .get_or_insert_with(|| format!("{}: {error}", entry.path().display()));
+                    }
                 }
                 if last_update.elapsed() >= Duration::from_millis(100) {
                     progress.path = entry.path().display().to_string();
@@ -50,7 +51,10 @@ pub fn scan_tree(
                     last_update = Instant::now();
                 }
             }
-            Err(_) => progress.skipped += 1,
+            Err(error) => {
+                progress.skipped += 1;
+                progress.error.get_or_insert_with(|| error.to_string());
+            }
             _ => {}
         }
     }

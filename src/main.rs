@@ -14,6 +14,22 @@ fn run_demo() {
 fn run_cli(args: &[String]) {
     let cfg = anton::config::Config::for_test_run();
     match args.get(1).map(|s| s.as_str()) {
+        #[cfg(unix)]
+        Some("scan") => {
+            let Some(path) = args.get(2) else {
+                eprintln!("Usage: anton scan <root-relative-file|--quick|--full>");
+                std::process::exit(2);
+            };
+            if let Err(error) = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .map_err(anyhow::Error::from)
+                .and_then(|rt| rt.block_on(anton::local_service::scan_client(path)))
+            {
+                eprintln!("{error}");
+                std::process::exit(1);
+            }
+        }
         Some("run") => {
             println!("[*] Anton monitoring {:?}", cfg.test_run_dir);
             if let Err(e) = watcher::run_watcher(cfg) {
@@ -51,7 +67,8 @@ fn run_cli(args: &[String]) {
             println!("Anton - Professional Anti-Ransomware System");
             println!("Usage:");
             println!("  anton              - Launch desktop UI");
-            println!("  anton run          - Start monitoring (CLI)");
+            println!("  anton run          - Start legacy TestRun demo monitoring");
+            println!("  anton scan <path|--quick|--full> - Run an on-demand scan");
             println!("  anton demo         - Run sandboxed ransomware demo then restore");
             println!("  anton simulate <type>  - Run simulator (old|modern|wiper)");
             println!("  anton reset        - Reset TestRun files");

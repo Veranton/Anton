@@ -99,7 +99,7 @@ impl AiEngine {
                     behavior_score: 0.0,
                     entropy_score: 0.0,
                 },
-                timestamp: chrono::Local::now().to_rfc3339(),
+                timestamp: jiff::Timestamp::now().to_string(),
                 file_path: None,
             };
         }
@@ -117,7 +117,7 @@ impl AiEngine {
                     behavior_score: 1.0,
                     entropy_score: 0.9,
                 },
-                timestamp: chrono::Local::now().to_rfc3339(),
+                timestamp: jiff::Timestamp::now().to_string(),
                 file_path: None,
             };
         }
@@ -187,7 +187,7 @@ impl AiEngine {
             level,
             confidence,
             signals,
-            timestamp: chrono::Local::now().to_rfc3339(),
+            timestamp: jiff::Timestamp::now().to_string(),
             file_path: None,
         }
     }

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "version": "anton-candidate-mar10443863-1",
+  "rules": [
+    {
+      "id": "anton.webshell.osker.aspx",
+      "sha256": "6ce087b904af8a01aae73ac77d81822ad41799f89a5d301dce45191c897012aa"
+    },
+    {
+      "id": "anton.webshell.osker.compiled",
+      "sha256": "b63c95300c8e36b5e6d3393da12931683796f88fd4601ba8364658b4d12ac05b"
+    },
+    {
+      "id": "anton.webshell.sd.php",
+      "sha256": "ea98368f6ecb5281654a6a9e4c649ef9b53860f1ee32340145b61e0e42e1072a"
+    }
+  ]
+}

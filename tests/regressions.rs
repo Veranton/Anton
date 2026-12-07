@@ -272,3 +272,11 @@ fn disabled_monitoring_cannot_report_a_successful_diagnostic() {
     assert!(!testing.load(Ordering::Acquire));
     assert!(!anton::simulation::sandbox_path(&config).exists());
 }
+
+#[test]
+fn scan_descends_below_six_levels() {
+    let sandbox = Sandbox::new();
+    sandbox.file("a/b/c/d/e/f/g/h/document.locked", b"fixture");
+    let scan = scan_tree(&sandbox.0, &AtomicBool::new(false), |_| {});
+    assert_eq!((scan.files, scan.threats, scan.skipped), (1, 1, 0));
+}
