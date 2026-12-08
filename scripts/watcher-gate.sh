@@ -22,8 +22,11 @@ library=$(binary lib)
 integration=$(binary test)
 shasum -a 256 "$library" "$integration" > "$log/binaries"
 check() {
-  "$1" "$2" --exact > "$log/$round-$2" 2>&1
-  grep -q '1 passed; 0 failed' "$log/$round-$2"
+  # GitHub Actions rejects colons in artifact filenames.
+  filename=$(printf '%s' "$2" | tr ':' '_')
+  test_log="$log/$round-$filename"
+  "$1" "$2" --exact > "$test_log" 2>&1
+  grep -q '1 passed; 0 failed' "$test_log"
 }
 for round in $(seq 1 100); do
   check "$library" demo::tests::repeated_demo_cycles_stop_children_and_restore_nested_files
